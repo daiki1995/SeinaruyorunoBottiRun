@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>聖夜のぼっち・ラン - St. Lonely Run</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="game-container">
+        <!-- タイトル画面 -->
+        <div id="title-screen" class="screen active">
+            <h1>🎄 聖夜のぼっち・ラン 🎄</h1>
+            <p class="subtitle">St. Lonely Run</p>
+            <p class="description">
+                会社帰りの冴えないサラリーマンが<br>
+                夜明けまでに最高の「おひとり様クリスマス」を<br>
+                迎えるための孤独な戦い
+            </p>
+            <div class="controls-info">
+                <p><strong>操作方法:</strong></p>
+                <p>← → : 移動</p>
+                <p>A (Space) : ジャンプ</p>
+                <p>B (Shift) : 無心ダッシュ (寂しさゲージ消費)</p>
+            </div>
+            <button id="start-button" class="game-button">スタート</button>
+            <button id="help-button" class="game-button secondary">遊び方・用語説明</button>
+        </div>
+
+        <!-- ゲーム画面 -->
+        <div id="game-screen" class="screen">
+            <!-- HUD -->
+            <div id="hud">
+                <div class="gauge-container">
+                    <div class="gauge-label">残り時間</div>
+                    <div class="gauge-bar">
+                        <div id="time-gauge" class="gauge-fill time"></div>
+                    </div>
+                    <div id="time-text" class="gauge-text">120s</div>
+                </div>
+                
+                <div class="gauge-container">
+                    <div class="gauge-label">寂しさゲージ</div>
+                    <div class="gauge-bar">
+                        <div id="loneliness-gauge" class="gauge-fill loneliness"></div>
+                    </div>
+                    <div id="loneliness-text" class="gauge-text">100</div>
+                </div>
+
+                <div class="score-container">
+                    <div class="gauge-label">スコア</div>
+                    <div id="score-text" class="score-value">0</div>
+                </div>
+
+                <div class="items-container">
+                    <div class="gauge-label">収集アイテム</div>
+                    <div class="items-list">
+                        <div class="item-check" id="item-kotatsu">🔌コタツ</div>
+                        <div class="item-check" id="item-chicken">🍗チキン</div>
+                        <div class="item-check" id="item-cake">🍰ケーキ</div>
+                        <div class="item-check" id="item-headphone">🎧ヘッドホン</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ゲームキャンバス -->
+            <canvas id="game-canvas" width="1200" height="600"></canvas>
+
+            <!-- デバフ通知 -->
+            <div id="debuff-notice" class="notice"></div>
+        </div>
+
+        <!-- リザルト画面 -->
+        <div id="result-screen" class="screen">
+            <h2 id="result-title">クリア!</h2>
+            <div id="result-content">
+                <div class="result-row">
+                    <span class="result-label">クリアタイム:</span>
+                    <span id="result-time" class="result-value">--</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">トータルスコア:</span>
+                    <span id="result-score" class="result-value">--</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">クリアランク:</span>
+                    <span id="result-rank" class="result-value">--</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">収集アイテム:</span>
+                    <div id="result-items" class="result-value">--</div>
+                </div>
+                <p id="result-message" class="result-message">--</p>
+            <button id="retry-button" class="game-button">もう一度挑戦</button>
+        </div>
+
+        <!-- 説明画面 -->
+        <div id="help-screen" class="screen">
+            <h2>🎮 遊び方・用語説明</h2>
+            
+            <div class="help-section">
+                <h3>📖 ゲームの目的</h3>
+                <p>会社帰りのサラリーマンが、夜明けまでに必須アイテムを集めて、最高の「おひとり様クリスマス」を迎えるために帰宅します。</p>
+            </div>
+
+            <div class="help-section">
+                <h3>🎯 収集アイテム</h3>
+                <div class="help-grid">
+                    <div class="help-item">
+                        <span class="help-icon">🔌</span>
+                        <div class="help-text">
+                            <strong>コタツ電源コード</strong>
+                            <p>Sランク / +5000点<br>ゴール必須アイテム</p>
+                        </div>
+                    </div>
+                    <div class="help-item">
+                        <span class="help-icon">🍗</span>
+                        <div class="help-text">
+                            <strong>一人用チキン</strong>
+                            <p>Aランク / +3000点<br>トゥルーエンド必須</p>
+                        </div>
+                    </div>
+                    <div class="help-item">
+                        <span class="help-icon">🍰</span>
+                        <div class="help-text">
+                            <strong>クリスマスケーキ</strong>
+                            <p>Aランク / +3000点<br>トゥルーエンド必須</p>
+                        </div>
+                    </div>
+                    <div class="help-item">
+                        <span class="help-icon">🎧</span>
+                        <div class="help-text">
+                            <strong>高遮音性ヘッドホン</strong>
+                            <p>Aランク / +3000点<br>トゥルーエンド必須</p>
+                        </div>
+                    </div>
+                    <div class="help-item">
+                        <span class="help-icon">☕</span>
+                        <div class="help-text">
+                            <strong>温かい飲み物</strong>
+                            <p>回復アイテム / +500点<br>寂しさゲージ回復</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="help-section">
+                <h3>👥 敵・障害物</h3>
+                <div class="help-grid">
+                    <div class="help-item">
+                        <span class="help-icon">💑</span>
+                        <div class="help-text">
+                            <strong>イチャつくカップル</strong>
+                            <p>ジャンプで飛び越える<br>接触で寂しさ減少</p>
+                        </div>
+                    </div>
+                    <div class="help-item">
+                        <span class="help-icon">👦</span>
+                        <div class="help-text">
+                            <strong>煽る子供たち</strong>
+                            <p>タイミングよく回避<br>背が低い</p>
+                        </div>
+                    </div>
+                    <div class="help-item">
+                        <span class="help-icon">🎅</span>
+                        <div class="help-text">
+                            <strong>プレゼント配りサンタ</strong>
+                            <p>ジャンプで回避<br>幸せオーラ放出</p>
+                        </div>
+                    </div>
+                    <div class="help-item">
+                        <span class="help-icon">📄</span>
+                        <div class="help-text">
+                            <strong>残業の残滓</strong>
+                            <p>無心ダッシュで通過<br>速度低下デバフ</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="help-section">
+                <h3>⚡ ゲージシステム</h3>
+                <div class="help-grid">
+                    <div class="help-item full-width">
+                        <span class="help-icon">⏰</span>
+                        <div class="help-text">
+                            <strong>制限時間ゲージ</strong>
+                            <p>夜明けまでの残り時間。ゼロになるとバッドエンディング。時間経過で減少します。</p>
+                        </div>
+                    </div>
+                    <div class="help-item full-width">
+                        <span class="help-icon">💙</span>
+                        <div class="help-text">
+                            <strong>寂しさゲージ</strong>
+                            <p>無心ダッシュの燃料/精神的HP。敵接触で減少、温かい飲み物で回復。ゼロで諦めデバフ発生。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="help-section">
+                <h3>🏆 エンディング条件</h3>
+                <div class="help-grid">
+                    <div class="help-item full-width">
+                        <span class="help-icon">🌟</span>
+                        <div class="help-text">
+                            <strong>トゥルーエンド (Sランク)</strong>
+                            <p>制限時間内にゴール + 全てのAランクアイテム収集</p>
+                        </div>
+                    </div>
+                    <div class="help-item full-width">
+                        <span class="help-icon">⭐</span>
+                        <div class="help-text">
+                            <strong>ノーマルエンド (A-Bランク)</strong>
+                            <p>制限時間内にゴール + 一部アイテム未収集</p>
+                        </div>
+                    </div>
+                    <div class="help-item full-width">
+                        <span class="help-icon">💔</span>
+                        <div class="help-text">
+                            <strong>バッドエンド</strong>
+                            <p>制限時間オーバー</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button id="back-button" class="game-button">タイトルに戻る</button>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
+</html>
